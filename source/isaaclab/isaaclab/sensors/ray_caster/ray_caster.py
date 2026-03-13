@@ -272,11 +272,23 @@ class RayCaster(SensorBase):
                 self.ray_visualizer.set_visibility(False)
 
     def _debug_vis_callback(self, event):
-        # remove possible inf values
-        viz_points = self._data.ray_hits_w.reshape(-1, 3)
-        viz_points = viz_points[~torch.any(torch.isinf(viz_points), dim=1)]
-        # show ray hit positions
-        self.ray_visualizer.visualize(viz_points)
+        # Guard: ensure data and visualizer exist before accessing
+        try:
+            if not hasattr(self, "_data") or self._data is None:
+                return
+            if not hasattr(self._data, "ray_hits_w") or self._data.ray_hits_w is None:
+                return
+            if not hasattr(self, "ray_visualizer") or self.ray_visualizer is None:
+                return
+
+            # remove possible inf values
+            viz_points = self._data.ray_hits_w.reshape(-1, 3)
+            viz_points = viz_points[~torch.any(torch.isinf(viz_points), dim=1)]
+            # show ray hit positions
+            self.ray_visualizer.visualize(viz_points)
+        except Exception as e:
+            # Defensive: don't let visualization errors crash the sim; log and continue
+            print(f"[WARN] RayCaster debug vis callback failed: {e}")
 
     """
     Internal simulation callbacks.

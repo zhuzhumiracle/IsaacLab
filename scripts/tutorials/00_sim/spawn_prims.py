@@ -46,7 +46,7 @@ def design_scene():
     # spawn distant light
     cfg_light_distant = sim_utils.DistantLightCfg(
         intensity=3000.0,
-        color=(0.75, 0.75, 0.75),
+        color=(0.75, 0.75, 1),
     )
     cfg_light_distant.func("/World/lightDistant", cfg_light_distant, translation=(1, 0, 10))
 

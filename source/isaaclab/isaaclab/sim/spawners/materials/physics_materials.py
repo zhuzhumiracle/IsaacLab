@@ -62,6 +62,9 @@ def spawn_rigid_body_material(prim_path: str, cfg: physics_materials_cfg.RigidBo
     # convert to dict
     cfg = cfg.to_dict()
     del cfg["func"]
+# --- 修复开始: 移除 Isaac Sim 5.1 不支持的属性 ---
+    cfg.pop("improve_patch_friction", None) 
+    # --- 修复结束 ---
     # set into USD API
     for attr_name in ["static_friction", "dynamic_friction", "restitution"]:
         value = cfg.pop(attr_name, None)
